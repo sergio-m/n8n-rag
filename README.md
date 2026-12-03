@@ -22,6 +22,30 @@ Then open http://sm-raspi5.local:5678 and create the owner account (first time o
 - **Add documents**: http://sm-raspi5.local:5678/form/7f1d2c3a-0b6e-4c55-9a1e-5b2f8d4e6a10
 - **Chat**: http://sm-raspi5.local:5678/webhook/3c9e8b7a-2d41-4f6a-8e0b-91c7d5a2f3e4/chat
 
+## How a chat question is answered
+
+```
+You type a question
+      │
+1. Chat (webhook)          receives the message
+      │
+2. Q&A Chain               asks the retriever for context
+      │
+3. Retriever → Embeddings  turns the question into a vector (nomic, via LM Studio)
+             → PGVector    finds the 4 closest chunks in n8n_vectors
+      │
+4. Q&A Chain               puts the 4 chunks and the question into the prompt
+      │
+5. Chat model              qwen in LM Studio writes the answer
+      │
+Reply: { "response": "..." }
+```
+
+- Each question stands alone: there is no chat memory, so follow-ups like "and who leads it?" won't work.
+- Only the 4 closest chunks are used (`topK` in the *Vector Store Retriever* node). An answer spread over more chunks can be missed.
+- The prompt tells the model to say "I don't know" when the chunks don't hold the answer. To see whether retrieval or the model failed, open the run in n8n (*Executions* → *Question and Answer Chain*) and check the context it received.
+- LM Studio is called twice per question, so both the embedding and the chat model must be loaded.
+
 ## Database access
 
 Postgres has no port exposed, so connect from the Pi through the container (no password needed inside it). User and database come from `.env` (`n8n` by default):
