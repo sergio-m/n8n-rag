@@ -1,5 +1,6 @@
 services:
   n8n:
+    container_name: rag-n8n
     image: docker.n8n.io/n8nio/n8n:latest
     restart: unless-stopped
     ports:
@@ -17,6 +18,7 @@ services:
       - DB_POSTGRESDB_USER=${POSTGRES_USER}
       - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
       - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true # config holds the encryption key: owner-only
     volumes:
       - n8n_data:/home/node/.n8n
       - ./workflows:/workflows:ro
@@ -24,6 +26,7 @@ services:
       - postgres
 
   postgres:
+    container_name: rag-postgres
     image: docker.io/pgvector/pgvector:pg17
     restart: unless-stopped
     environment:

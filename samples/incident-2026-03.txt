@@ -1,0 +1,18 @@
+INCIDENT REPORT INC-0419 (fictional)
+Date: 2026-03-14
+Severity: SEV-2
+Author: Tomas Reyhill (Platform team)
+
+Summary
+Between 02:10 and 05:45 UTC, sensor readings from the Tallowmere region were delayed by up to 3 hours. No data was lost.
+
+Cause
+An expired TLS certificate on the ingest relay "relay-north-2". Its renewal job had failed silently since 2026-02-20, because the DNS validation token was written to an old zone.
+
+Fix
+The certificate was renewed by hand at 05:40 UTC. Delayed messages drained from the queue by 05:45.
+
+Follow-ups
+1. Alert when any certificate has fewer than 14 days left. Owner: Tomas Reyhill. Due 2026-04-01.
+2. Remove the old DNS zone. Owner: Priya Oduya. Due 2026-03-28.
+3. Add relay-north-2 to the monthly certificate audit. Owner: Platform team.

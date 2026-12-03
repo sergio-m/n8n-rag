@@ -5,8 +5,8 @@ set -eu
 cd "$(dirname "$0")"
 . ./.env
 
-N8N=n8n-rag_n8n_1
-PG=n8n-rag_postgres_1
+N8N=rag-n8n
+PG=rag-postgres
 WORKFLOWS="ragIngest0000001 ragChat000000001"
 
 # --- 1. Credentials -------------------------------------------------------

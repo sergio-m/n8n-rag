@@ -44,7 +44,7 @@
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
       "position": [200, 220],
-      "parameters": { "model": "text-embedding-nomic-embed-text-v1.5", "options": {} },
+      "parameters": { "model": "text-embedding-nomic-embed-text-v1.5", "options": { "encodingFormat": "float" } },
       "credentials": { "openAiApi": { "id": "ragOpenAiCompat1", "name": "OpenAI-compatible endpoint" } }
     },
     {
