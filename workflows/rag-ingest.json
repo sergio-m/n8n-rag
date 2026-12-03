@@ -1,0 +1,79 @@
+{
+  "id": "ragIngest0000001",
+  "name": "RAG - Ingest documents",
+  "versionId": "1d0c6f0e-6a6e-4d39-9d36-000000000001",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Upload form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [0, 0],
+      "webhookId": "7f1d2c3a-0b6e-4c55-9a1e-5b2f8d4e6a10",
+      "parameters": {
+        "formTitle": "Add documents to the knowledge base",
+        "formDescription": "PDF, DOCX, TXT, MD, CSV or JSON. Large files take a while to embed.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Documents",
+              "fieldType": "file",
+              "multipleFiles": true,
+              "acceptFileTypes": ".pdf,.docx,.txt,.md,.csv,.json",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Postgres PGVector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.3,
+      "position": [260, 0],
+      "parameters": { "mode": "insert", "tableName": "n8n_vectors", "options": {} },
+      "credentials": { "postgres": { "id": "ragPostgres00001", "name": "RAG Postgres" } }
+    },
+    {
+      "id": "a3",
+      "name": "Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [200, 220],
+      "parameters": { "model": "text-embedding-nomic-embed-text-v1.5", "options": {} },
+      "credentials": { "openAiApi": { "id": "ragOpenAiCompat1", "name": "OpenAI-compatible endpoint" } }
+    },
+    {
+      "id": "a4",
+      "name": "Document loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [380, 220],
+      "parameters": {
+        "dataType": "binary",
+        "binaryMode": "allInputData",
+        "loader": "auto",
+        "textSplittingMode": "custom",
+        "options": {}
+      }
+    },
+    {
+      "id": "a5",
+      "name": "Text splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [460, 420],
+      "parameters": { "chunkSize": 1000, "chunkOverlap": 150, "options": {} }
+    }
+  ],
+  "connections": {
+    "Upload form": { "main": [[{ "node": "Postgres PGVector Store", "type": "main", "index": 0 }]] },
+    "Embeddings": { "ai_embedding": [[{ "node": "Postgres PGVector Store", "type": "ai_embedding", "index": 0 }]] },
+    "Document loader": { "ai_document": [[{ "node": "Postgres PGVector Store", "type": "ai_document", "index": 0 }]] },
+    "Text splitter": { "ai_textSplitter": [[{ "node": "Document loader", "type": "ai_textSplitter", "index": 0 }]] }
+  }
+}
