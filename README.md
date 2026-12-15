@@ -7,7 +7,7 @@ Lives on the Pi at `~/repos/n8n-rag`.
 ## Deploy / update
 
 ```sh
-rsync -a --exclude .git --exclude .env ./ sam@sm-raspi5.local:~/repos/n8n-rag/
+rsync -a --exclude .git --exclude .env ./ user@raspberrypi.local:~/repos/n8n-rag/
 sshraspi
 cd ~/repos/n8n-rag
 cp -n .env.example .env   # first time only: set passwords + LLM_BASE_URL / LLM_API_KEY
@@ -62,7 +62,7 @@ SELECT count(*) FROM n8n_vectors;                         -- how many chunks are
 SELECT length(text), left(text, 80) FROM n8n_vectors;     -- what each chunk contains
 ```
 
-For a one-off query from your Mac: `ssh sam@sm-raspi5.local "podman exec rag-postgres psql -U n8n -d n8n -c 'SELECT count(*) FROM n8n_vectors'"`
+For a one-off query from your Mac: `ssh user@raspberrypi.local "podman exec rag-postgres psql -U n8n -d n8n -c 'SELECT count(*) FROM n8n_vectors'"`
 
 ## Changing the model
 
